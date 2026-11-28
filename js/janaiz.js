@@ -146,7 +146,10 @@ function renderIncomingTask(p) {
             '<span class="badge badge-purple">' + escapeHtml(p.jenis || p.type || 'Permintaan') + '</span>' +
             '<span class="badge badge-amber"><i class="fa-solid fa-bell mr-1"></i>Tugas Baru</span>' +
             (combined ? '<span class="badge badge-slate">+ Ambulans</span>' : '') +
-            '<span class="ml-auto">' + copyPermintaanButtonHtml(p, 'janaiz') + '</span>' +
+            '<span class="card-actions">' +
+                copyPermintaanButtonHtml(p, 'janaiz') +
+                sharePermintaanButtonHtml(p, 'janaiz') +
+            '</span>' +
         '</div>' +
         '<p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>' +
             escapeHtml(p.lokasi || '-') + locationQuickActionsHtml(p) + '</p>' +
@@ -182,7 +185,10 @@ function renderTaskRow(p) {
             '<span class="badge ' + badgeClass + '">' + escapeHtml(p.status) + '</span>' +
             (done ? '<span class="badge badge-green"><i class="fa-solid fa-circle-check mr-1"></i>' +
                 (combined && p.status !== 'Selesai' ? 'Pengurusan jenazah selesai' : 'Selesai') + '</span>' : '') +
-            '<span class="ml-auto">' + copyPermintaanButtonHtml(p, 'janaiz') + '</span>' +
+            '<span class="card-actions">' +
+                copyPermintaanButtonHtml(p, 'janaiz') +
+                sharePermintaanButtonHtml(p, 'janaiz') +
+            '</span>' +
         '</div>' +
         '<p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>' +
             escapeHtml(p.lokasi || '-') + locationQuickActionsHtml(p) + '</p>' +
@@ -215,6 +221,7 @@ function renderTaskRow(p) {
 function setupTaskActions() {
     const handler = ev => {
         if (handleCopyTextClick(ev)) return;
+        if (handleSharePermintaanClick(ev)) return;
         if (handleCopyPermintaanClick(ev)) return;
 
         const btn = ev.target.closest('[data-action="confirm-janaiz"], [data-action="finish-janaiz"]');

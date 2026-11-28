@@ -1587,6 +1587,73 @@ function handleCopyTextClick(ev) {
     return true;
 }
 
+/* Tombol "Bagikan" di samping tombol salin: memakai dialog berbagi bawaan
+   perangkat (WhatsApp, Telegram, dll). Bila tidak tersedia, membuka WhatsApp. */
+function sharePermintaanButtonHtml(p, role) {
+    const value = role || 'admin';
+    return '<button type="button" class="btn btn-ghost btn-sm shrink-0" data-action="share-permintaan"' +
+        ' data-id="' + escapeDetailHtml(p && p.id) + '" data-role="' + escapeDetailHtml(value) + '"' +
+        ' title="Bagikan isian permintaan">' +
+        '<i class="fa-solid fa-share-nodes"></i> Bagikan</button>';
+}
+
+function sharePermintaanFallback(text) {
+    try {
+        const win = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        return !!win;
+    } catch (e) {
+        return false;
+    }
+}
+
+function sharePermintaanTo(p, role) {
+    const label = PERMINTAAN_COPY_ROLE_LABELS[String(role || 'admin').toLowerCase()] || 'permintaan';
+    const text = permintaanCopyText(p, role);
+    if (!text) return Promise.resolve(false);
+
+    const title = 'Permintaan ' + String(p.id || '');
+
+    if (navigator.share) {
+        return navigator.share({ title: title, text: text }).then(
+            () => {
+                copyPermintaanToast('Isian ' + label + ' ' + String(p.id || '') + ' dibagikan.');
+                return true;
+            },
+            err => {
+                // Pengguna menutup dialog berbagi: tidak perlu pesan apa pun.
+                if (err && err.name === 'AbortError') return false;
+                if (sharePermintaanFallback(text)) {
+                    copyPermintaanToast('Membuka WhatsApp untuk membagikan isian ' + label + '.');
+                    return true;
+                }
+                return copyPermintaanToClipboard(p, role);
+            });
+    }
+
+    if (sharePermintaanFallback(text)) {
+        copyPermintaanToast('Membuka WhatsApp untuk membagikan isian ' + label + '.');
+        return Promise.resolve(true);
+    }
+    return copyPermintaanToClipboard(p, role);
+}
+
+/* Delegasi klik tombol bagikan. Mengembalikan true bila klik berasal dari tombol ini. */
+function handleSharePermintaanClick(ev) {
+    const btn = ev.target.closest ? ev.target.closest('[data-action="share-permintaan"]') : null;
+    if (!btn) return false;
+
+    const id = btn.getAttribute('data-id');
+    const role = btn.getAttribute('data-role') || 'admin';
+    const p = getAllPermintaan().find(item => item && String(item.id) === String(id));
+    if (!p) {
+        copyPermintaanToast('Permintaan ' + id + ' tidak ditemukan.');
+        return true;
+    }
+
+    sharePermintaanTo(p, role);
+    return true;
+}
+
 /* Delegasi klik tombol salin; dipakai semua halaman yang menampilkan permintaan.
    Mengembalikan true bila klik berasal dari tombol salin. */
 function handleCopyPermintaanClick(ev) {

@@ -426,7 +426,7 @@ function renderRequestRow(p) {
         .join('');
 
     return '<div class="row-card">' +
-        '<div class="flex items-start justify-between gap-2">' +
+        '<div class="card-head flex items-start justify-between gap-2">' +
             '<div class="min-w-0">' +
                 '<div class="flex items-center gap-2 flex-wrap">' +
                     '<span class="mono font-bold text-sm text-slate-100">' + esc(p.id) + '</span>' +
@@ -435,8 +435,9 @@ function renderRequestRow(p) {
                 '</div>' +
                 '<p class="text-[11px] text-slate-400 mt-0.5">' + esc(formatDateTime(p.createdAt)) + '</p>' +
             '</div>' +
-            '<div class="flex gap-1.5 shrink-0">' +
+            '<div class="card-actions">' +
                 copyPermintaanButtonHtml(p, 'admin') +
+                sharePermintaanButtonHtml(p, 'admin') +
                 '<button type="button" class="btn btn-danger btn-sm" data-action="delete-request" data-id="' + esc(p.id) + '" title="Hapus permintaan">' +
                     '<i class="fa-solid fa-trash"></i></button>' +
             '</div>' +
@@ -482,6 +483,7 @@ function renderRequestRow(p) {
 /* ---------- Aksi daftar (delegasi event) ---------- */
 function onListClick(e) {
     if (handleCopyTextClick(e)) return;
+    if (handleSharePermintaanClick(e)) return;
     if (handleCopyPermintaanClick(e)) return;
 
     const btn = e.target.closest('[data-action]');

@@ -175,6 +175,33 @@ body {
 .icon-btn:hover { background: #334155; color: #f1f5f9; }
 .icon-btn:active { transform: translateY(1px); }
 
+/* Grup tombol aksi kartu permintaan (Salin / Bagikan / Hapus).
+   Di layar lebar menempel di kanan kepala kartu; di HP sempit pindah ke
+   barisnya sendiri selebar kartu supaya label tombol tidak terpotong. */
+.card-head { flex-wrap: wrap; }
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+.card-actions .btn { white-space: nowrap; }
+
+@media (max-width: 460px) {
+    .card-actions {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+    .card-actions .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+}
+
 /* Kartu */
 .card {
     background: #0f172a;

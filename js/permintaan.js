@@ -40,10 +40,11 @@ appOnReady(() => {
     const btnPdf = document.getElementById('btnExportPdf');
     if (btnPdf) btnPdf.addEventListener('click', exportRecapPdf);
 
-    // Salin isian permintaan ke clipboard (delegasi; kartu dirender ulang).
+    // Salin / bagikan isian permintaan (delegasi; kartu dirender ulang).
     const listBox = document.getElementById('requestList');
     if (listBox) listBox.addEventListener('click', ev => {
         if (handleCopyTextClick(ev)) return;
+        if (handleSharePermintaanClick(ev)) return;
         handleCopyPermintaanClick(ev);
     });
 
@@ -140,7 +141,7 @@ function renderRow(p) {
         .join('');
 
     return '<div class="row-card">' +
-        '<div class="flex items-start justify-between gap-2">' +
+        '<div class="card-head flex items-start justify-between gap-2">' +
             '<div class="min-w-0">' +
                 '<div class="flex items-center gap-2 flex-wrap">' +
                     '<span class="mono font-bold text-sm text-slate-100">' + esc(p.id) + '</span>' +
@@ -149,7 +150,10 @@ function renderRow(p) {
                 '</div>' +
                 '<p class="text-[11px] text-slate-400 mt-0.5">' + esc(formatDateTime(p.createdAt)) + '</p>' +
             '</div>' +
-            copyPermintaanButtonHtml(p, copyRoleForPage()) +
+            '<span class="card-actions">' +
+                copyPermintaanButtonHtml(p, copyRoleForPage()) +
+                sharePermintaanButtonHtml(p, copyRoleForPage()) +
+            '</span>' +
         '</div>' +
         '<div class="mt-2 text-xs text-slate-300 space-y-0.5">' +
             '<p><span class="text-slate-500">Pemohon:</span> ' + esc(p.nama) +
