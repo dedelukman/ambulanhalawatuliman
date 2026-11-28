@@ -1,9 +1,12 @@
 package com.halawatuliman.ambulan;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.webkit.WebView;
 
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.SystemBarStyle;
 
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
@@ -18,13 +21,46 @@ public class MainActivity extends BridgeActivity {
     private String nativeBridgeJs;
 
     @Override
+    protected void load() {
+        /* Aplikasi memuat situs hosting, jadi halaman bisa tersimpan di cache WebView
+           dan perubahan di hosting tidak terlihat sampai data aplikasi dihapus.
+           Kosongkan cache HTTP setiap aplikasi dibuka agar versi terbaru hosting yang
+           dipakai. Cache dibersihkan sebelum bridge membuat WebView dan memuat URL. */
+        clearWebViewCache();
+        super.load();
+    }
+
+    private void clearWebViewCache() {
+        try {
+            WebView warmUp = new WebView(this);
+            warmUp.clearCache(true);
+            warmUp.destroy();
+        } catch (Exception ignored) {
+            // Gagal membersihkan cache bukan alasan menggagalkan startup.
+        }
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+        /* targetSdk 36: Android 15+ selalu edge-to-edge, sedangkan Android 14 ke bawah
+           masih memakai tata letak biasa. EdgeToEdge.enable() menyamakan keduanya
+           (termasuk kompatibilitas mundur) supaya WebView tidak terpotong/tertutup
+           bilah sistem di sebagian perangkat. Inset-nya sendiri sudah ditangani
+           plugin SystemBars milik Capacitor (padding native selama halaman tidak
+           memakai viewport-fit=cover). */
+        EdgeToEdge.enable(
+            this,
+            SystemBarStyle.dark(Color.TRANSPARENT),
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        );
+
         super.onCreate(savedInstanceState);
 
-        /* Aplikasi kini memuat aset lokal (www) yang sudah menyisipkan
-           js/native-bridge.js sendiri. Penyuntikan ini tetap dipertahankan sebagai
-           cadangan bila suatu saat server.url di capacitor.config.json dipakai lagi,
-           agar lokasi latar belakang, notifikasi tugas, dan tombol back tetap bekerja. */
+        /* Aplikasi memuat situs hosting (server.url di capacitor.config.json), sehingga
+           js/native-bridge.js milik halaman web tidak ada di server hosting. Suntikkan
+           salinan di dalam APK setelah setiap halaman selesai dimuat agar lokasi latar
+           belakang, notifikasi tugas, dan tombol back tetap bekerja. Halaman lokal
+           (www) sudah memuat skrip ini sendiri, jadi penyuntikan dilewati. */
         getBridge().addWebViewListener(new WebViewListener() {
             @Override
             public void onPageLoaded(WebView webView) {

@@ -2,11 +2,17 @@
   "appId": "com.halawatuliman.ambulan",
   "appName": "Ambulan dan Janaiz",
   "webDir": "www",
+  "server": {
+    "url": "https://ambulanhalawatuliman.freehosting.dev"
+  },
   "android": {
     "plugins": {
       "LocalNotifications": {
         "smallIcon": "ic_stat_ambulance",
         "iconColor": "#DC2626"
+      },
+      "SystemBars": {
+        "style": "DARK"
       }
     }
   }

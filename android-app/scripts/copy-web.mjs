@@ -33,9 +33,14 @@ for (const name of ['app.css', 'styles.css']) {
 }
 
 for (const dir of ['js', 'vendor', 'assets']) {
-  if (await exists(path.join(webRoot, dir))) {
-    await cp(path.join(webRoot, dir), path.join(www, dir), { recursive: true });
-  }
+  const src = path.join(webRoot, dir);
+  if (!(await exists(src))) continue;
+  /* assets/tiles hanya dipakai versi web. Aplikasi memuat situs hosting
+     (server.url), sehingga ubin 1,9 MB itu tidak perlu ikut ke dalam APK. */
+  const filter = dir === 'assets'
+    ? source => path.relative(src, source).split(path.sep)[0] !== 'tiles'
+    : undefined;
+  await cp(src, path.join(www, dir), { recursive: true, filter });
 }
 
 if (!(await exists(path.join(www, 'js', 'firebase-init.js')))) {

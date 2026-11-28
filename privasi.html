@@ -32,7 +32,7 @@
         <article class="card space-y-5 text-sm leading-relaxed text-slate-300">
             <div>
                 <h2 class="text-lg font-bold text-slate-50">Kebijakan Privasi</h2>
-                <p class="text-[11px] text-slate-500 mt-1">Berlaku sejak 1 November 2026 · Diperbarui 19 November 2026</p>
+                <p class="text-[11px] text-slate-500 mt-1">Berlaku sejak 1 November 2026 · Diperbarui 20 November 2026</p>
             </div>
 
             <p>
@@ -49,6 +49,7 @@
                     <li><strong class="text-slate-200">Lokasi:</strong> titik koordinat perangkat saat Anda menekan tombol lokasi (dipakai untuk mengisi alamat dan tautan peta). Untuk akun driver, lokasi dikirim berkala selama bertugas agar posisi ambulans dapat dilacak.</li>
                     <li><strong class="text-slate-200">Data akun petugas:</strong> nama pengguna, peran (admin, driver, atau Tim Janaiz), nomor telepon, dan aktivitas tugas (konfirmasi, penyelesaian tugas, serta catatan aktivitas).</li>
                     <li><strong class="text-slate-200">Data teknis:</strong> token notifikasi perangkat (Firebase Cloud Messaging) dan versi aplikasi, agar notifikasi tugas dapat dikirim ke perangkat yang tepat.</li>
+                    <li><strong class="text-slate-200">Data analitik:</strong> statistik penggunaan seperti halaman/fitur yang dibuka, jenis perangkat dan versi Android, serta pengenal aplikasi dan pengenal iklan perangkat (advertising ID) yang dibaca Firebase Analytics. Data ini dipakai hanya untuk statistik agregat, bukan untuk menampilkan iklan.</li>
                 </ul>
             </section>
 
@@ -81,6 +82,20 @@
                     transmisi terenkripsi HTTPS. Akses dibatasi untuk pengurus Markaz Halawatul Iman
                     yang berwenang melalui akun petugas.
                 </p>
+                <p>
+                    Aplikasi juga memakai <strong class="text-slate-200">Firebase Analytics</strong>
+                    (Google Analytics for Firebase) untuk melihat statistik penggunaan secara agregat,
+                    misalnya fitur mana yang sering dibuka dan apakah aplikasi berjalan normal di
+                    berbagai jenis perangkat. Data analitik tidak dipakai untuk menampilkan iklan,
+                    tidak dipakai untuk penargetan iklan, dan tidak digabungkan dengan data permohonan
+                    layanan. Firebase Analytics disediakan oleh Google dan diproses sesuai kebijakan
+                    privasi Google; data analitik disimpan untuk jangka waktu terbatas (umumnya hingga
+                    14 bulan) sebelum dihapus atau diagregasi.
+                </p>
+                <p>
+                    Anda dapat membatasi pengumpulan data ini dengan mereset atau menghapus ID iklan
+                    perangkat melalui <em>Pengaturan Android → Google → Iklan</em>.
+                </p>
             </section>
 
             <section class="space-y-2">
@@ -108,6 +123,10 @@
                     Aplikasi ini ditujukan untuk pengguna dewasa (pemohon layanan dan petugas).
                     Kami tidak dengan sengaja mengumpulkan data anak tanpa sepengetahuan orang tua
                     atau wali; data nama dan umur jenazah/pasien diisi oleh pemohon dewasa.
+                </p>
+                <p>
+                    Standar pencegahan pelecehan dan eksploitasi seksual anak kami diatur dalam
+                    <a href="csae.html" class="text-red-400 hover:text-red-300">Standar Keselamatan Anak (CSAE)</a>.
                 </p>
             </section>
 
@@ -140,7 +159,8 @@
 
         <footer class="mt-8 text-center text-[11px] text-slate-600 leading-relaxed">
             Ambulan dan Janaiz · Markaz Halawatul Iman<br>
-            <a href="index.html" class="text-slate-500 hover:text-slate-300">Beranda</a>
+            <a href="index.html" class="text-slate-500 hover:text-slate-300">Beranda</a> ·
+            <a href="csae.html" class="text-slate-500 hover:text-slate-300">Standar Keselamatan Anak</a>
         </footer>
     </div>
 

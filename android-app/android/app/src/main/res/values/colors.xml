@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash_background">#DC2626</color>
+    <!-- Latar aplikasi (sama dengan bg-slate-950 di web) dipakai juga untuk area
+         status bar / navigation bar saat edge-to-edge. -->
+    <color name="app_background">#020617</color>
     <color name="colorPrimary">#DC2626</color>
     <color name="colorPrimaryDark">#991B1B</color>
     <color name="colorAccent">#F59E0B</color>

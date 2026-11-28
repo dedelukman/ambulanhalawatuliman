@@ -18,7 +18,9 @@ URL kebijakan privasi setelah diunggah:
 `https://ambulanhalawatuliman.freehosting.dev/privasi.html`
 
 Screenshot diambil ulang dengan Chrome headless pada viewport 432×768 @2.5x
-(hasil 1080×1920). Skrip pengambil: `android-app/.capture-screens.mjs`.
+(hasil 1080×1920). Skrip pengambil: `android-app/scripts/capture-store-screens.mjs`
+(jalankan `python -m http.server 8099` dari root repo, lalu
+`cd android-app && node scripts/capture-store-screens.mjs`).
 
 Belum wajib, bisa ditambahkan bila ingin: screenshot tablet 7"/10" (min 2),
 dan video promosi (YouTube, 30 detik–2 menit).
@@ -30,14 +32,19 @@ dan video promosi (YouTube, 30 detik–2 menit).
 Ambulan dan Janaiz
 ```
 
+> Jangan menambahkan kata "gratis" (atau "diskon", "promo", "berbayar") pada nama,
+> deskripsi singkat, deskripsi lengkap, maupun screenshot. Play menolak metadata yang
+> memuat detail harga/promosi. Sifat layanan tanpa biaya cukup dijelaskan di dalam
+> aplikasi atau situs web, bukan di listingan.
+
 **Deskripsi singkat (maks 80)**
 ```
-Permohonan ambulans & pengurusan jenazah gratis, siaga 24 jam.
+Permohonan ambulans & pengurusan jenazah, siaga 24 jam.
 ```
 
 **Deskripsi lengkap (maks 4000)**
 ```
-Ambulan dan Janaiz adalah layanan ambulans dan pengurusan jenazah Markaz Halawatul Iman untuk warga — cepat, sigap, dan tidak dipungut biaya sewa (sukarela).
+Ambulan dan Janaiz adalah layanan ambulans dan pengurusan jenazah Markaz Halawatul Iman untuk warga — cepat dan sigap.
 
 FITUR UNTUK WARGA
 • Buat permohonan ambulans untuk pasien: jemput, antar ke fasilitas kesehatan, lengkap dengan alamat dan tujuan.
@@ -81,7 +88,7 @@ akun demo di atas (tab Admin / Driver / Tim Janaiz pada halaman login)."
 
 **Ads** — Tidak ada iklan.
 
-**In-app purchases** — Tidak ada pembelian dalam aplikasi; layanan gratis.
+**In-app purchases** — Tidak ada pembelian dalam aplikasi.
 
 **Target audience** — 18 tahun ke atas (dewasa). Bukan aplikasi untuk anak.
 

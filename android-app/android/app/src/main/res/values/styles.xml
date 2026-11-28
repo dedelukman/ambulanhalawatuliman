@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Area di belakang status bar / navigation bar saat edge-to-edge memakai
+             warna gelap ini supaya menyatu dengan UI aplikasi dan ikon putih
+             (SystemBars style DARK) tetap terlihat. -->
+        <item name="android:windowBackground">@color/app_background</item>
     </style>
 
 
