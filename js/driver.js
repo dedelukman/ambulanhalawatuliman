@@ -193,12 +193,13 @@ function renderIncomingTask(p) {
             '<span class="mono font-bold text-sm text-slate-100">' + escapeHtml(p.id) + '</span>' +
             '<span class="badge badge-purple">' + escapeHtml(p.jenis || p.type || 'Permintaan') + '</span>' +
             '<span class="badge badge-amber"><i class="fa-solid fa-bell mr-1"></i>Tugas Baru</span>' +
+            '<span class="ml-auto">' + copyPermintaanButtonHtml(p, 'driver') + '</span>' +
         '</div>' +
         '<p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>' +
-            escapeHtml(p.lokasi || '-') + '</p>' +
+            escapeHtml(p.lokasi || '-') + locationQuickActionsHtml(p) + '</p>' +
         taskDetailSummary(p) +
         '<p class="text-[11px] text-slate-500">Pemohon: ' + escapeHtml(p.nama || '-') +
-            ' · <span class="mono">' + escapeHtml(p.hp || '-') + '</span></p>' +
+            ' · <span class="mono">' + escapeHtml(p.hp || '-') + '</span>' + phoneQuickActionsHtml(p) + '</p>' +
         '<p class="text-[10px] text-slate-500 mt-0.5"><i class="fa-solid fa-users mr-1"></i>' +
             confirmCount + ' driver sudah konfirmasi</p>' +
         '<label class="block text-[11px] text-slate-400 mt-2" for="task-ambulance-' + escapeHtml(p.id) +
@@ -289,12 +290,13 @@ function renderTaskRow(p) {
             '<span class="badge badge-purple">' + escapeHtml(p.jenis || p.type || 'Permintaan') + '</span>' +
             '<span class="badge ' + badgeClass + '">' + escapeHtml(p.status) + '</span>' +
             (done ? '<span class="badge badge-green"><i class="fa-solid fa-circle-check mr-1"></i>Selesai</span>' : '') +
+            '<span class="ml-auto">' + copyPermintaanButtonHtml(p, 'driver') + '</span>' +
         '</div>' +
         '<p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>' +
-            escapeHtml(p.lokasi || '-') + '</p>' +
+            escapeHtml(p.lokasi || '-') + locationQuickActionsHtml(p) + '</p>' +
         taskDetailSummary(p) +
         '<p class="text-[11px] text-slate-500">Pemohon: ' + escapeHtml(p.nama || '-') +
-            ' · <span class="mono">' + escapeHtml(p.hp || '-') + '</span></p>' +
+            ' · <span class="mono">' + escapeHtml(p.hp || '-') + '</span>' + phoneQuickActionsHtml(p) + '</p>' +
         (assignedAmbulance
             ? '<p class="text-[10px] text-slate-400 mt-1"><i class="fa-solid fa-truck-medical mr-1"></i>Ambulan digunakan: ' +
                 escapeHtml(assignedAmbulance) + '</p>' : '') +
@@ -337,6 +339,9 @@ function setupTaskActions() {
     }
 
     const handler = ev => {
+        if (handleCopyTextClick(ev)) return;
+        if (handleCopyPermintaanClick(ev)) return;
+
         const btn = ev.target.closest('[data-action="confirm-task"], [data-action="finish-task"], [data-action="cancel-task"]');
         if (!btn) return;
         const id = btn.getAttribute('data-id');

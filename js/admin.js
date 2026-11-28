@@ -435,12 +435,15 @@ function renderRequestRow(p) {
                 '</div>' +
                 '<p class="text-[11px] text-slate-400 mt-0.5">' + esc(formatDateTime(p.createdAt)) + '</p>' +
             '</div>' +
-            '<button type="button" class="btn btn-danger btn-sm shrink-0" data-action="delete-request" data-id="' + esc(p.id) + '" title="Hapus permintaan">' +
-                '<i class="fa-solid fa-trash"></i></button>' +
+            '<div class="flex gap-1.5 shrink-0">' +
+                copyPermintaanButtonHtml(p, 'admin') +
+                '<button type="button" class="btn btn-danger btn-sm" data-action="delete-request" data-id="' + esc(p.id) + '" title="Hapus permintaan">' +
+                    '<i class="fa-solid fa-trash"></i></button>' +
+            '</div>' +
         '</div>' +
         '<div class="mt-2 text-xs text-slate-300 space-y-0.5">' +
-            '<p><span class="text-slate-500">Pemohon:</span> ' + esc(p.nama) + ' · <span class="mono">' + esc(p.hp) + '</span></p>' +
-            '<p><span class="text-slate-500">Lokasi:</span> ' + esc(p.lokasi) + '</p>' +
+            '<p><span class="text-slate-500">Pemohon:</span> ' + esc(p.nama) + ' · <span class="mono">' + esc(p.hp) + '</span>' + phoneQuickActionsHtml(p) + '</p>' +
+            '<p><span class="text-slate-500">Lokasi:</span> ' + esc(p.lokasi) + locationQuickActionsHtml(p) + '</p>' +
             (detailLines ? '<p class="text-[11px] text-slate-400 pt-1 space-y-0.5 block">' + detailLines + '</p>' : '') +
         '</div>' +
         '<div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center gap-2">' +
@@ -478,6 +481,9 @@ function renderRequestRow(p) {
 
 /* ---------- Aksi daftar (delegasi event) ---------- */
 function onListClick(e) {
+    if (handleCopyTextClick(e)) return;
+    if (handleCopyPermintaanClick(e)) return;
+
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.getAttribute('data-action');

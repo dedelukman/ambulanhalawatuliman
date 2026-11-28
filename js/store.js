@@ -1329,6 +1329,282 @@ function escapeDetailHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+/* ---------- Salin isian permintaan (admin, driver, tim janaiz, riwayat) ----------
+   Satu isian permintaan disalin sebagai teks biasa agar mudah ditempel ke
+   WhatsApp/chat. Formatnya berbeda per peran:
+   - admin  : seluruh isian (identitas, kontak, lokasi, semua detail)
+   - driver : data tugas ambulans (jemput, tujuan, jadwal, pasien)
+   - janaiz : data pengurusan jenazah (jenazah, rumah duka, TPU, jadwal) */
+const PERMINTAAN_COPY_ROLE_LABELS = {
+    admin: 'permintaan',
+    driver: 'tugas driver',
+    janaiz: 'tugas jenazah'
+};
+
+function copyField(label, value) {
+    const text = String(value === null || value === undefined ? '' : value).trim();
+    return text ? label + ': ' + text : '';
+}
+
+/* "Pasien/Jenazah: Nama · 70 th · Laki-laki" dari field detail yang terisi. */
+function copyPersonLine(label, detail) {
+    const person = String(detail.namaPasien || detail.namaJenazah || '').trim();
+    if (!person) return '';
+    const bits = [person];
+    const umur = String(detail.umur || '').trim();
+    if (umur) bits.push(/th/i.test(umur) ? umur : umur + ' th');
+    const kelamin = String(detail.kelamin || '').trim();
+    if (kelamin) bits.push(kelamin);
+    return label + ': ' + bits.join(' · ');
+}
+
+function permintaanCopyAdmin(p, detail) {
+    const head = [
+        'Permintaan ' + String(p.id || '-'),
+        copyField('Jenis', p.jenis || p.type),
+        copyField('Status', p.status),
+        copyField('Waktu', formatDateTime(p.createdAt))
+    ].filter(Boolean);
+    const contact = [
+        copyField('Pemohon', p.nama),
+        copyField('No. HP', p.hp),
+        copyField('Lokasi', p.lokasi)
+    ].filter(Boolean);
+    const detailKeys = Object.keys(detail).filter(k =>
+        detail[k] !== undefined && detail[k] !== null && String(detail[k]).trim() !== '');
+
+    const lines = head.slice();
+    if (contact.length) lines.push('', ...contact);
+    if (detailKeys.length) {
+        lines.push('', 'Detail:');
+        detailKeys.forEach(k => lines.push('- ' + fieldLabel(k) + ': ' + String(detail[k]).trim()));
+    }
+    return lines.join('\n');
+}
+
+function permintaanCopyDriver(p, detail) {
+    const head = [
+        'TUGAS AMBULANS ' + String(p.id || '-'),
+        copyField('Jenis', p.jenis || p.type),
+        copyField('Status', p.status)
+    ].filter(Boolean);
+    const contact = [
+        copyField('Pemohon', p.nama),
+        copyField('No. HP', p.hp)
+    ].filter(Boolean);
+    const route = [
+        copyField('Jemput', detail.penjemputan || p.lokasi),
+        copyField('Tujuan', detail.tujuan || detail.tpu),
+        copyField('Jadwal', detail.jadwalAmbulan),
+        copyPersonLine(detail.namaJenazah ? 'Jenazah' : 'Pasien', detail),
+        copyField('Kondisi', detail.kondisi),
+        copyField('Catatan', detail.catatan),
+        copyField('Google Maps', detail.maps)
+    ].filter(Boolean);
+
+    const lines = head.slice();
+    if (contact.length) lines.push('', ...contact);
+    if (route.length) lines.push('', ...route);
+    return lines.join('\n');
+}
+
+function permintaanCopyJanaiz(p, detail) {
+    const head = [
+        'TUGAS JENAZAH ' + String(p.id || '-'),
+        copyField('Jenis', p.jenis || p.type),
+        copyField('Status', p.status)
+    ].filter(Boolean);
+    const contact = [
+        copyField('Pemohon', p.nama),
+        copyField('No. HP', p.hp),
+        copyField('Lokasi', p.lokasi)
+    ].filter(Boolean);
+    const jenazah = [
+        copyPersonLine('Jenazah', detail),
+        copyField('Hubungan', detail.hubungan),
+        copyField('Meninggal', detail.meninggal),
+        copyField('Jadwal pengurusan', detail.jadwalPengurusan),
+        copyField('Rumah duka', detail.rumahDuka),
+        copyField('Dishalatkan', detail.dishalatkan),
+        copyField('TPU', detail.tpu),
+        copyField('Parkir ambulan', detail.parkirAmbulan),
+        copyField('Google Maps', detail.maps)
+    ].filter(Boolean);
+
+    const lines = head.slice();
+    if (contact.length) lines.push('', ...contact);
+    if (jenazah.length) lines.push('', ...jenazah);
+    return lines.join('\n');
+}
+
+function permintaanCopyText(p, role) {
+    if (!p) return '';
+    const detail = p.detail && typeof p.detail === 'object' ? p.detail : {};
+    const normalized = String(role || 'admin').toLowerCase();
+    if (normalized === 'driver') return permintaanCopyDriver(p, detail);
+    if (normalized === 'janaiz') return permintaanCopyJanaiz(p, detail);
+    return permintaanCopyAdmin(p, detail);
+}
+
+/* Tombol "Salin" yang dipakai kartu permintaan di semua panel.
+   Atribut data-role menentukan format teks yang disalin. */
+function copyPermintaanButtonHtml(p, role) {
+    const value = role || 'admin';
+    return '<button type="button" class="btn btn-ghost btn-sm shrink-0" data-action="copy-permintaan"' +
+        ' data-id="' + escapeDetailHtml(p && p.id) + '" data-role="' + escapeDetailHtml(value) + '"' +
+        ' title="Salin isian permintaan">' +
+        '<i class="fa-regular fa-copy"></i> Salin</button>';
+}
+
+/* ---------- Aksi cepat per field: salin HP/lokasi, WhatsApp, Google Maps ---------- */
+
+/* Nomor HP internasional tanpa simbol: 0812… / 62812… / +62 812… → 62812… */
+function permintaanPhoneDigits(hp) {
+    let digits = String(hp || '').replace(/[^\d+]/g, '');
+    if (digits.charAt(0) === '+') digits = digits.slice(1);
+    if (digits.charAt(0) === '0') digits = '62' + digits.slice(1);
+    else if (digits.charAt(0) === '8') digits = '62' + digits;
+    return digits;
+}
+
+/* Link Google Maps: pakai detail.maps bila ada, jika tidak cari lokasi teks. */
+function permintaanMapsUrl(p) {
+    const detail = p && p.detail && typeof p.detail === 'object' ? p.detail : {};
+    const maps = String(detail.maps || '').trim();
+    if (/^https?:\/\//i.test(maps)) return maps;
+    const place = String((p && p.lokasi) || '').trim();
+    if (!place || place === '-') return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place);
+}
+
+function copyIconButtonHtml(text, label) {
+    const labelHtml = escapeDetailHtml(label);
+    return '<button type="button" class="icon-btn" data-action="copy-text"' +
+        ' data-text="' + escapeDetailHtml(text) + '" data-label="' + labelHtml + '"' +
+        ' title="Salin ' + labelHtml + '"' +
+        ' aria-label="Salin ' + labelHtml + '">' +
+        '<i class="fa-regular fa-copy" aria-hidden="true"></i></button>';
+}
+
+/* Tombol salin + WhatsApp di samping nomor HP. */
+function phoneQuickActionsHtml(p) {
+    const hp = String((p && p.hp) || '').trim();
+    if (!hp || hp === '-') return '';
+    const digits = permintaanPhoneDigits(hp);
+    return '<span class="inline-flex items-center gap-1 ml-1 align-middle">' +
+        copyIconButtonHtml(hp, 'Nomor HP') +
+        (digits
+            ? '<a class="icon-btn" href="https://wa.me/' + encodeURIComponent(digits) + '"' +
+                ' target="_blank" rel="noopener noreferrer" title="Buka WhatsApp"' +
+                ' aria-label="Buka WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>'
+            : '') +
+        '</span>';
+}
+
+/* Tombol salin + Google Maps di samping lokasi. */
+function locationQuickActionsHtml(p) {
+    const lokasi = String((p && p.lokasi) || '').trim();
+    const maps = permintaanMapsUrl(p);
+    if ((!lokasi || lokasi === '-') && !maps) return '';
+    return '<span class="inline-flex items-center gap-1 ml-1 align-middle">' +
+        ((lokasi && lokasi !== '-') ? copyIconButtonHtml(lokasi, 'Lokasi') : '') +
+        (maps
+            ? '<a class="icon-btn" href="' + escapeDetailHtml(maps) + '"' +
+                ' target="_blank" rel="noopener noreferrer" title="Buka Google Maps"' +
+                ' aria-label="Buka Google Maps"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></a>'
+            : '') +
+        '</span>';
+}
+
+function copyTextFallback(text) {
+    try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;';
+        document.body.appendChild(area);
+        area.select();
+        area.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+    } catch (e) {
+        return false;
+    }
+}
+
+function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(
+            () => true,
+            () => copyTextFallback(text));
+    }
+    return Promise.resolve(copyTextFallback(text));
+}
+
+function copyPermintaanToast(message) {
+    if (typeof toast === 'function') { toast(message); return; }
+
+    let el = document.getElementById('copyToast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'copyToast';
+        el.style.cssText = 'position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);z-index:4000;' +
+            'background:#1e293b;border:1px solid #334155;color:#f1f5f9;font-size:12px;' +
+            'padding:.55rem .9rem;border-radius:.8rem;box-shadow:0 10px 25px -10px rgba(0,0,0,.8);max-width:90vw;';
+        document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.style.display = 'block';
+    clearTimeout(copyPermintaanToast._t);
+    copyPermintaanToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+
+function copyPermintaanToClipboard(p, role) {
+    const label = PERMINTAAN_COPY_ROLE_LABELS[String(role || 'admin').toLowerCase()] || 'permintaan';
+    const text = permintaanCopyText(p, role);
+    if (!text) return Promise.resolve(false);
+    return copyTextToClipboard(text).then(ok => {
+        copyPermintaanToast(ok
+            ? 'Isian ' + label + ' ' + String(p.id || '') + ' disalin.'
+            : 'Gagal menyalin isian ' + label + '.');
+        return ok;
+    });
+}
+
+/* Delegasi klik tombol salin teks pendek (nomor HP / lokasi). */
+function handleCopyTextClick(ev) {
+    const btn = ev.target.closest ? ev.target.closest('[data-action="copy-text"]') : null;
+    if (!btn) return false;
+
+    const text = btn.getAttribute('data-text') || '';
+    const label = btn.getAttribute('data-label') || 'Teks';
+    copyTextToClipboard(text).then(ok => {
+        copyPermintaanToast(ok
+            ? label + ' disalin.'
+            : 'Gagal menyalin ' + label.toLowerCase() + '.');
+    });
+    return true;
+}
+
+/* Delegasi klik tombol salin; dipakai semua halaman yang menampilkan permintaan.
+   Mengembalikan true bila klik berasal dari tombol salin. */
+function handleCopyPermintaanClick(ev) {
+    const btn = ev.target.closest ? ev.target.closest('[data-action="copy-permintaan"]') : null;
+    if (!btn) return false;
+
+    const id = btn.getAttribute('data-id');
+    const role = btn.getAttribute('data-role') || 'admin';
+    const p = getAllPermintaan().find(item => item && String(item.id) === String(id));
+    if (!p) {
+        copyPermintaanToast('Permintaan ' + id + ' tidak ditemukan.');
+        return true;
+    }
+
+    copyPermintaanToClipboard(p, role);
+    return true;
+}
+
 /* ---------- Navigasi per-peran (elemen dengan atribut data-nav) ----------
    - data-nav="admin"  : disembunyikan untuk sesi driver/janaiz; bila admin,
                          tautan dialihkan langsung ke admin.html.

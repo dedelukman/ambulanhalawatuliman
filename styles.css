@@ -154,6 +154,27 @@ body {
 .btn-danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
 .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
 
+/* Tombol ikon kecil di dalam baris teks (salin HP, WhatsApp, Maps) */
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:hover { background: #334155; color: #f1f5f9; }
+.icon-btn:active { transform: translateY(1px); }
+
 /* Kartu */
 .card {
     background: #0f172a;

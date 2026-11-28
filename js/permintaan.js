@@ -40,6 +40,13 @@ appOnReady(() => {
     const btnPdf = document.getElementById('btnExportPdf');
     if (btnPdf) btnPdf.addEventListener('click', exportRecapPdf);
 
+    // Salin isian permintaan ke clipboard (delegasi; kartu dirender ulang).
+    const listBox = document.getElementById('requestList');
+    if (listBox) listBox.addEventListener('click', ev => {
+        if (handleCopyTextClick(ev)) return;
+        handleCopyPermintaanClick(ev);
+    });
+
     if (typeof applyRoleNav === 'function') applyRoleNav();
     render();
 });
@@ -142,14 +149,23 @@ function renderRow(p) {
                 '</div>' +
                 '<p class="text-[11px] text-slate-400 mt-0.5">' + esc(formatDateTime(p.createdAt)) + '</p>' +
             '</div>' +
+            copyPermintaanButtonHtml(p, copyRoleForPage()) +
         '</div>' +
         '<div class="mt-2 text-xs text-slate-300 space-y-0.5">' +
             '<p><span class="text-slate-500">Pemohon:</span> ' + esc(p.nama) +
-                ' · <span class="mono">' + esc(p.hp) + '</span></p>' +
-            '<p><span class="text-slate-500">Lokasi:</span> ' + esc(p.lokasi) + '</p>' +
+                ' · <span class="mono">' + esc(p.hp) + '</span>' + phoneQuickActionsHtml(p) + '</p>' +
+            '<p><span class="text-slate-500">Lokasi:</span> ' + esc(p.lokasi) + locationQuickActionsHtml(p) + '</p>' +
             (detailLines ? '<p class="text-[11px] text-slate-400 pt-1 block space-y-0.5">' + detailLines + '</p>' : '') +
         '</div>' +
     '</div>';
+}
+
+/* Format salin mengikuti peran yang sedang masuk di halaman riwayat:
+   driver → ringkasan tugas ambulans, tim janaiz → data jenazah, lainnya → lengkap. */
+function copyRoleForPage() {
+    if (typeof isDriverLoggedIn === 'function' && isDriverLoggedIn()) return 'driver';
+    if (typeof isJanaizLoggedIn === 'function' && isJanaizLoggedIn()) return 'janaiz';
+    return 'admin';
 }
 
 function setText(id, value) {
